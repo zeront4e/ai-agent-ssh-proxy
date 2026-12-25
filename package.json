@@ -1,0 +1,22 @@
+{
+  "name": "ai-agent-ssh-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run server.ts",
+    "setup": "bash install.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check:modern": "! grep -rnE '\\bvar\\b' server.ts src --include='*.ts' --include='*.tsx'"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}
