@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 export const API_HOST = "127.0.0.1";
 
-/** Parse a positive-integer env var, falling back when unset/invalid. */
+/** Parse a positive-integer environment variable, falling back when unset/invalid. */
 function envPositiveInt(name: string, fallback: number): number {
   const value = Number(process.env[name]);
   return Number.isInteger(value) && value > 0 ? value : fallback;
