@@ -236,6 +236,7 @@ export class ProxyStore {
       createdAt: item.createdAt,
       expiresAt: item.expiresAt,
       token: item.token,
+      command: item.command,
     }));
 
     const effectiveSound = effectiveSoundFile(this.settings);
@@ -1058,7 +1059,9 @@ export class ProxyStore {
       createdAt: Date.now(),
       expiresAt,
       token: input.token,
-      command: input.command,
+      // Scrubbed copy for display only. The raw command stays in the
+      // requestSudoApproval closure, so trust decisions still match it.
+      command: input.command ? this.secrets.scrubText(input.command) : null,
       resolved: false,
       timer,
       onDecision: input.onDecision,

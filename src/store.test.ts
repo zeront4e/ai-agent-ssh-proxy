@@ -45,6 +45,24 @@ describe("token idle expiry", () => {
     store.shutdown();
   });
 
+  it("exposes the sudo command on the snapshot for review", async () => {
+    const store = makeStore(60);
+    const decision = store.requestSudoApproval(
+      device.key,
+      "apt-get update && apt-get upgrade -y",
+      "Update packages",
+      "Monthly maintenance",
+    );
+    const approval = store.getSnapshot().approvals[0];
+    expect(approval?.kind).toBe("sudo");
+    expect(approval?.command).toBe(
+      "apt-get update && apt-get upgrade -y",
+    );
+    expect(store.decideApproval(approval!.id, "deny")).toBe(true);
+    expect(await decision).toBe("deny");
+    store.shutdown();
+  });
+
   it("does not expire when the idle window is disabled (0)", async () => {
     const store = makeStore(0);
     const grant = store.requestTokenGrant(device, "Access", "Test");

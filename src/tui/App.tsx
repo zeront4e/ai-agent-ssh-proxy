@@ -32,6 +32,7 @@ export function App({ store, apiHost, apiPort, onQuit }: AppProps) {
   const { columns, rows } = useWindowSize();
   const [view, setView] = useState<ViewId>("devices");
   const [help, setHelp] = useState(false);
+  const [reviewId, setReviewId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const pendingCount = snapshot.approvals.length;
@@ -48,7 +49,10 @@ export function App({ store, apiHost, apiPort, onQuit }: AppProps) {
   }, [pendingCount]);
 
   useInput((input, key) => {
-    if (snapshot.modal) return;
+    // The command review modal owns the keyboard while it is open:
+    // global keys (q, 1-4, ?, Ctrl+C) must not quit, switch views, or
+    // open help underneath it. The modal closes itself on Esc/c/Enter.
+    if (snapshot.modal || reviewId) return;
 
     if (key.ctrl && input === "c") {
       onQuit();
@@ -85,7 +89,7 @@ export function App({ store, apiHost, apiPort, onQuit }: AppProps) {
     }
   });
 
-  const active = !snapshot.modal && !help;
+  const active = !snapshot.modal && !help && !reviewId;
   const height = Math.max(10, rows - 1);
   const width = Math.max(40, columns);
 
@@ -101,6 +105,9 @@ export function App({ store, apiHost, apiPort, onQuit }: AppProps) {
             active={active}
             now={now}
             columns={columns}
+            rows={rows}
+            reviewId={reviewId}
+            onReviewIdChange={setReviewId}
           />
         );
       case "devices":

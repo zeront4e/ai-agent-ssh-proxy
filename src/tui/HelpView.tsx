@@ -6,9 +6,14 @@ export function HelpView() {
     ["?", "Toggle this help · Esc closes it"],
     ["q / Ctrl+C", "Quit ai-agent-ssh-proxy"],
     ["Approvals: ↑/↓ j/k", "Select a pending request"],
+    ["Approvals: c", "View the full sudo command in a scrollable review modal"],
     ["Approvals: a", "Allow token / approve sudo once"],
     ["Approvals: t", "Trust the exact sudo command until restart"],
     ["Approvals: d", "Deny the request"],
+    [
+      "Command review: ↑/↓ j/k PgUp/PgDn",
+      "Scroll · g top · G bottom · Esc / c / Enter close",
+    ],
     ["Devices: ↑/↓ j/k", "Select a device"],
     [
       "Devices: Enter / c",
@@ -36,8 +41,9 @@ export function HelpView() {
         Help - ai-agent-ssh-proxy
       </Text>
       <Text dimColor>
-        Approval prompts show only the agent's concise summary and intent. The
-        full command details stay in the agent chat.
+        Approval prompts show the agent's concise summary and intent. Press c
+        on a sudo approval to review the full command in a modal before
+        deciding.
       </Text>
       <Box marginTop={1} flexDirection="column">
         {rows.map(([keys, description]) => (

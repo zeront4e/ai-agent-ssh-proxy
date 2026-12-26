@@ -3,6 +3,7 @@ import { Box, Text, useInput } from "ink";
 import type { ProxyStore } from "../store.ts";
 import type { ApprovalView, Snapshot } from "../types.ts";
 import { formatCountdown, formatTime, safeDisplay } from "../util.ts";
+import { CommandReviewModal } from "./CommandReviewModal.tsx";
 
 export function ApprovalsView({
   snapshot,
@@ -10,12 +11,18 @@ export function ApprovalsView({
   active,
   now,
   columns,
+  rows,
+  reviewId,
+  onReviewIdChange,
 }: {
   snapshot: Snapshot;
   store: ProxyStore;
   active: boolean;
   now: number;
   columns: number;
+  rows: number;
+  reviewId: string | null;
+  onReviewIdChange: (id: string | null) => void;
 }) {
   const approvals = snapshot.approvals;
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -25,6 +32,15 @@ export function ApprovalsView({
       setSelectedId(approvals[0]?.id ?? null);
     }
   }, [approvals, selectedId]);
+
+  const reviewApproval =
+    reviewId && approvals.some((a) => a.id === reviewId)
+      ? approvals.find((a) => a.id === reviewId) ?? null
+      : null;
+
+  useEffect(() => {
+    if (reviewId && !reviewApproval) onReviewIdChange(null);
+  }, [reviewId, reviewApproval, onReviewIdChange]);
 
   const selectedIndex = Math.max(
     0,
@@ -50,6 +66,15 @@ export function ApprovalsView({
 
       if (!selected) return;
 
+      if (input === "c") {
+        if (selected.command) {
+          onReviewIdChange(selected.id);
+        } else {
+          store.flash("No command to review for token requests.", "warn");
+        }
+        return;
+      }
+
       if (input === "a") {
         store.decideApproval(selected.id, "allow");
       } else if (input === "t") {
@@ -62,8 +87,21 @@ export function ApprovalsView({
         store.decideApproval(selected.id, "deny");
       }
     },
-    { isActive: active },
+    { isActive: active && !reviewApproval },
   );
+
+  if (reviewApproval?.command) {
+    return (
+      <CommandReviewModal
+        key={reviewApproval.id}
+        approval={reviewApproval}
+        columns={columns}
+        rows={rows}
+        now={now}
+        onClose={() => onReviewIdChange(null)}
+      />
+    );
+  }
 
   if (approvals.length === 0) {
     return (
@@ -197,7 +235,7 @@ export function ApprovalDetails({
         <Text dimColor>
           {isToken
             ? "The token only grants access to this device."
-            : "Full command details are in the agent chat, not this prompt."}
+            : "Press c to review the full command before deciding."}
         </Text>
       </Box>
 
@@ -217,6 +255,15 @@ export function ApprovalDetails({
           </Text>{" "}
           {isToken ? "Allow" : "Approve once"}
         </Text>
+        {!isToken ? (
+          <Text>
+            {"   "}
+            <Text bold color="magenta">
+              [c]
+            </Text>{" "}
+            View command
+          </Text>
+        ) : null}
         {!isToken ? (
           <Text>
             {"   "}

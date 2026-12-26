@@ -70,6 +70,8 @@ export interface ApprovalView {
   createdAt: number;
   expiresAt: number;
   token: string | null;
+  /** Full command to run. Set for sudo approvals only. Null for tokens. */
+  command: string | null;
 }
 
 export interface Settings {

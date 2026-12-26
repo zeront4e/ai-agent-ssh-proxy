@@ -49,7 +49,7 @@ export function MessageLines({ text }: { text: string }) {
 export function footerHints(view: ViewId): string {
   switch (view) {
     case "approvals":
-      return "↑/↓ select · a allow once · t trust exact command · d deny";
+      return "↑/↓ select · c view command · a allow once · t trust exact command · d deny";
     case "devices":
       return "↑/↓ select · Enter/c connect · x disconnect · 1–4 switch view";
     case "activity":
