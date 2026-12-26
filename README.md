@@ -36,7 +36,8 @@ The flow: start ai-agent-ssh-proxy, connect devices in the Devices view,
 then an agent requests a token (and later sudo commands) over the local
 HTTP API. Every request waits in the Approvals view for a human decision.
 Decisions land in the Activity log. Click any image to open the
-full-size version in a new tab.
+full-size version in a new tab. Screenshots use dummy data only
+(fictional devices, no real credentials or tokens).
 
 ### Devices
 
@@ -45,16 +46,23 @@ disconnected. Press `Enter` (or `c`) to enter credentials in a masked
 dialog and run a live SSH and sudo test. Only connected devices appear
 in the API. Press `x` to disconnect and clear credentials and tokens.
 
-<a href="static/screenshots/devices.png"><img src="static/screenshots/devices.png" alt="Devices view listing three disconnected devices" width="800"></a>
+<a href="static/screenshots/devices.png" target="_blank"><img src="static/screenshots/devices.png" alt="Devices view listing three disconnected devices" width="800"></a>
 
 ### Approvals
 
 The human gate. Pending token requests and sudo approvals arrive here
 with the agent-provided summary and intent, the device, and a countdown.
-Press `a` to allow once, `t` to trust the exact sudo command until
-restart, or `d` to deny. Nothing runs until a human decides.
+Press `c` on a sudo approval to view the full command in a scrollable
+review modal, then press `a` to allow once, `t` to trust the exact sudo
+command until restart, or `d` to deny. Nothing runs until a human
+decides.
 
-<a href="static/screenshots/approvals.png"><img src="static/screenshots/approvals.png" alt="Approvals view with a pending token request and a pending sudo approval" width="800"></a>
+<a href="static/screenshots/approvals.png" target="_blank"><img src="static/screenshots/approvals.png" alt="Approvals view with a pending token request and a pending sudo approval, selected for review" width="800"></a>
+
+Pressing `c` on a sudo approval opens the command-review modal, where the
+full command is shown and can be scrolled before deciding:
+
+<a href="static/screenshots/command-review.png" target="_blank"><img src="static/screenshots/command-review.png" alt="Command-review modal showing the full sudo command for demo02, scrollable, with a line counter" width="800"></a>
 
 ### Activity
 
@@ -62,7 +70,7 @@ A timestamped, in-memory log of the whole session: token requests and
 decisions, sudo approvals, connections, and disconnections. It never
 contains credentials, and it is gone on restart.
 
-<a href="static/screenshots/activity.png"><img src="static/screenshots/activity.png" alt="Activity view logging token and sudo approval requests" width="800"></a>
+<a href="static/screenshots/activity.png" target="_blank"><img src="static/screenshots/activity.png" alt="Activity view logging token and sudo approval requests" width="800"></a>
 
 ### Settings
 
@@ -71,7 +79,7 @@ plus the sound file to play. Settings save immediately to
 `~/.config/ai-agent-ssh-proxy/settings.json`. The pending-actions banner
 in the other views stays regardless.
 
-<a href="static/screenshots/settings.png"><img src="static/screenshots/settings.png" alt="Settings view for notifications, sound, and sound file" width="800"></a>
+<a href="static/screenshots/settings.png" target="_blank"><img src="static/screenshots/settings.png" alt="Settings view for notifications, sound, and sound file" width="800"></a>
 
 ## Install
 
@@ -437,7 +445,7 @@ POST /files-stream-sudo
 
 For paths that need root. Send a JSON body `{ "path": "...", "offset": 0 }`
 plus `X-Summary` and `X-Intent` headers. Approval happens **once,
-before the stream starts**  (same validation as `/sudo-bash`).
+before the stream starts** (same validation as `/sudo-bash`).
 missing/invalid fields return `400`. The TUI shows only the summary,
 intent, device, and countdown.
 
@@ -481,7 +489,7 @@ handled from the same control surface.
   JSON routes (so cross-origin simple requests cannot drive the public
   routes), bounded connections/headers, and `/token/request` is
   rate-limited.
-- The config file holds no credentials (only key file *paths*). Credentials
+- The config file holds no credentials (only key file _paths_). Credentials
   are entered in the TUI's masked dialogs and held in process memory only.
 - A device is exposed to the API only after its credentials pass a live
   connection test.
@@ -499,7 +507,7 @@ handled from the same control surface.
   device, exact command, and memory only. Disconnecting a device clears its
   credentials and revokes its tokens.
 - **SECURE filter:** every in-memory SSH password, sudo password, and key
-  passphrase (for *all* connected devices) is scrubbed - plain, base64, and
+  passphrase (for _all_ connected devices) is scrubbed - plain, base64, and
   hex forms - from every HTTP response, error message, TUI activity entry,
   and desktop notification before it leaves the process. This stops a
   remote command from echoing a stored secret back through the API. It is
